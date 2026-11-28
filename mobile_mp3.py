@@ -13,10 +13,15 @@ if url:
     if st.button("📥 지금 보고 있는 영상 MP3로 저장하기", type="primary", use_container_width=True):
         save_path = Path("temp_mp3")
         save_path.mkdir(exist_ok=True)
-
+        
         ydl_opts = {
             'format': 'bestaudio/best',
             'outtmpl': str(save_path / '%(title)s.%(ext)s'),
+            'extractor_args': {
+                'youtube': {
+                    'player_client': ['android', 'ios', 'web']
+                }
+            },
             'postprocessors': [{
                 'key': 'FFmpegExtractAudio',
                 'preferredcodec': 'mp3',
@@ -32,7 +37,7 @@ if url:
                     filename = Path(ydl.prepare_filename(info)).with_suffix('.mp3')
 
             st.success(f"추출 완료: {filename.name}")
-
+            
             with open(filename, "rb") as file:
                 st.download_button(
                     label="⬇️ 스마트폰 파일함에 MP3 다운로드",
